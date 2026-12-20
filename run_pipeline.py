@@ -1,6 +1,6 @@
-"""One-command end-to-end reproducible pipeline for Paper 08:
-1. Run 6/6 automated unit tests
-2. Run all 5 corridor-scale fleet optimization & PyTorch Constrained RL studies
+"""One-command end-to-end reproducible pipeline:
+1. Run 8/8 automated unit tests
+2. Run all 6 corridor-scale fleet POMDP & PyTorch Primal-Dual PPO studies
 3. Generate all 6 publication-grade 600-DPI SciencePlots figures (PDF + PNG)
 """
 from __future__ import annotations

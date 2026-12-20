@@ -1,0 +1,17 @@
+regime,policy,mean_cost_npv,annual_fail_per_1000seg
+Low Mobilization (C_mob=0.8),Periodic 5-Yr TSO (2z/yr),1263.0827993975818,2.679166666666667
+Low Mobilization (C_mob=0.8),Matched Diagonal Whittle,1189.6589419829697,2.4958333333333336
+Low Mobilization (C_mob=0.8),Primal-Dual PPO (PyTorch),1159.8583895303498,1.7708333333333333
+Low Mobilization (C_mob=0.8),Spatial-VoI Whittle (Proposed),867.2720459048096,1.583333333333333
+High Mobilization (C_mob=5.0),Periodic 5-Yr TSO (2z/yr),1432.665817953194,2.679166666666667
+High Mobilization (C_mob=5.0),Matched Diagonal Whittle,1389.7956611216007,2.7666666666666666
+High Mobilization (C_mob=5.0),Primal-Dual PPO (PyTorch),1191.2606309749929,1.7708333333333333
+High Mobilization (C_mob=5.0),Spatial-VoI Whittle (Proposed),1081.5161638311672,1.7041666666666668
+Undiscounted (0% NPV),Periodic 5-Yr TSO (2z/yr),2115.95,2.679166666666667
+Undiscounted (0% NPV),Matched Diagonal Whittle,1972.6825000000001,2.491666666666667
+Undiscounted (0% NPV),Primal-Dual PPO (PyTorch),1927.935,1.7708333333333333
+Undiscounted (0% NPV),Spatial-VoI Whittle (Proposed),1440.7900000000002,1.5791666666666666
+High Discount (5% NPV),Periodic 5-Yr TSO (2z/yr),989.1461091067055,2.679166666666667
+High Discount (5% NPV),Matched Diagonal Whittle,930.942987954033,2.491666666666667
+High Discount (5% NPV),Primal-Dual PPO (PyTorch),871.6371502310445,1.7708333333333333
+High Discount (5% NPV),Spatial-VoI Whittle (Proposed),727.7144542230768,1.5791666666666666
