@@ -1,0 +1,143 @@
+{
+  "best_whittle": {
+    "score": 534.0835443921434,
+    "w_dig": 0.35,
+    "voi_pig": 3.0,
+    "val_cost": 534.0835443921434
+  },
+  "best_independent": {
+    "score": 1659.7288416435822,
+    "r_dig": 0.004,
+    "r_pig": 0.015,
+    "val_cost": 1323.728841643582
+  },
+  "best_rl_thresh": [
+    0.35,
+    0.35
+  ],
+  "total_runtime_s": 346.30689410003833,
+  "study1": [
+    {
+      "policy": "Periodic 5-Yr TSO",
+      "mean_cost_npv": 1038.649841696028,
+      "se_cost_npv": 61.569466594132756,
+      "p95_cost_npv": 2526.314864972022,
+      "cost_pig": 137.28149121168622,
+      "cost_dig": 44.80542374256753,
+      "cost_derate": 0.0,
+      "cost_fail": 856.5629267417744,
+      "mean_failures": 5.94,
+      "annual_fail_per_1000seg": 1.98,
+      "p_any_failure": 0.895,
+      "mean_pigs": 60.0,
+      "mean_digs": 48.99,
+      "mean_derates": 0.0,
+      "final_eta_rmse": 0.6658413444100063
+    },
+    {
+      "policy": "Myopic Greedy RBI",
+      "mean_cost_npv": 2450.758162504675,
+      "se_cost_npv": 96.65796348603304,
+      "p95_cost_npv": 4722.538600141318,
+      "cost_pig": 72.22263697887854,
+      "cost_dig": 30.164989509111884,
+      "cost_derate": 0.0,
+      "cost_fail": 2348.370536016685,
+      "mean_failures": 16.72,
+      "annual_fail_per_1000seg": 5.573333333333334,
+      "p_any_failure": 1.0,
+      "mean_pigs": 41.055,
+      "mean_digs": 37.765,
+      "mean_derates": 0.0,
+      "final_eta_rmse": 0.7318338501322215
+    },
+    {
+      "policy": "Independent Asset POMDP",
+      "mean_cost_npv": 1419.4880976358704,
+      "se_cost_npv": 73.65844767687057,
+      "p95_cost_npv": 3258.5177074177914,
+      "cost_pig": 137.3954354583,
+      "cost_dig": 36.75232921492278,
+      "cost_derate": 0.0,
+      "cost_fail": 1245.3403329626476,
+      "mean_failures": 8.76,
+      "annual_fail_per_1000seg": 2.92,
+      "p_any_failure": 0.95,
+      "mean_pigs": 67.05,
+      "mean_digs": 41.675,
+      "mean_derates": 0.0,
+      "final_eta_rmse": 0.6903477103306188
+    },
+    {
+      "policy": "Constrained Deep RL (PyTorch)",
+      "mean_cost_npv": 2266.4079998398192,
+      "se_cost_npv": 96.7663696885735,
+      "p95_cost_npv": 4809.637705135393,
+      "cost_pig": 66.12488799402908,
+      "cost_dig": 28.78891044416919,
+      "cost_derate": 0.0,
+      "cost_fail": 2171.494201401621,
+      "mean_failures": 15.235,
+      "annual_fail_per_1000seg": 5.078333333333334,
+      "p_any_failure": 0.995,
+      "mean_pigs": 37.015,
+      "mean_digs": 35.465,
+      "mean_derates": 0.0,
+      "final_eta_rmse": 0.7455188167959997
+    },
+    {
+      "policy": "Spatial-VoI Whittle POMDP (Proposed)",
+      "mean_cost_npv": 586.8278342225083,
+      "se_cost_npv": 34.06296834915035,
+      "p95_cost_npv": 1578.8481771240045,
+      "cost_pig": 195.66210042757518,
+      "cost_dig": 51.73505659129432,
+      "cost_derate": 0.0,
+      "cost_fail": 339.4306772036387,
+      "mean_failures": 2.395,
+      "annual_fail_per_1000seg": 0.7983333333333335,
+      "p_any_failure": 0.64,
+      "mean_pigs": 83.25,
+      "mean_digs": 53.09,
+      "mean_derates": 0.0,
+      "final_eta_rmse": 0.7557635843029787
+    }
+  ],
+  "study4": [
+    {
+      "n_segments": 20,
+      "corridor_km": 100,
+      "whittle_decision_ms": 0.5148099968209863,
+      "rl_decision_ms": 0.8619950036518276,
+      "bayes_update_ms": 0.5792899988591671
+    },
+    {
+      "n_segments": 50,
+      "corridor_km": 250,
+      "whittle_decision_ms": 0.694804999511689,
+      "rl_decision_ms": 1.1693399981595576,
+      "bayes_update_ms": 0.6045399990398437
+    },
+    {
+      "n_segments": 100,
+      "corridor_km": 500,
+      "whittle_decision_ms": 1.046525000128895,
+      "rl_decision_ms": 1.6783949977252632,
+      "bayes_update_ms": 0.6540199974551797
+    },
+    {
+      "n_segments": 250,
+      "corridor_km": 1250,
+      "whittle_decision_ms": 2.3530850012321025,
+      "rl_decision_ms": 3.6209149984642863,
+      "bayes_update_ms": 0.8346899994648993
+    },
+    {
+      "n_segments": 500,
+      "corridor_km": 2500,
+      "whittle_decision_ms": 6.434074998833239,
+      "rl_decision_ms": 7.452064997050911,
+      "bayes_update_ms": 2.404029999161139
+    }
+  ]
+}
