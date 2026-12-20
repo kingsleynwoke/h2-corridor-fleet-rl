@@ -90,7 +90,7 @@ Recent probabilistic integrity frameworks have advanced single-component risk-ba
 \begin{enumerate}
   \item \textbf{Shared steel-mill vintage and spatial frailty:} Transmission lines are constructed from steel coils rolled in discrete mill heats (vintage batches) and traverse correlated soil/operating environments. Discovering accelerated hydrogen fatigue in one pigged zone carries immediate Bayesian diagnostic evidence for \emph{uninspected sister segments} in distant zones fabricated from the same steel batch \citep{luque2016reliability,schneider2017reliability}.
   \item \textbf{Zone-level ILI pigging mobilization:} Electromagnetic acoustic transducer (EMAT) in-line inspection (ILI) tools cannot inspect an isolated 5-km segment; they must be launched across contiguous 50-km launcher-to-receiver pigging zones, incurring a substantial fixed mobilization and setup cost $C_{\rm mob}$ per zone campaign.
-  \item \textbf{Hard annual excavation crew and pigging caps:} TSOs face strict annual budgets on both ILI tool campaigns ($B_{\rm pig} \le 3$ zones/yr) and physical depressurization/composite-sleeve excavation crews ($B_{\rm dig} \le 5$ digs/yr across 500~km). When high-risk segments exceed $B_{\rm dig}$, operators must weigh temporary zone-wide pressure derating (incurring throughput revenue losses) against rupture risk.
+  \item \textbf{Hard annual excavation crew and pigging caps:} TSOs face strict annual budgets on both ILI tool campaigns ($B_{\rm pig} \le 3$ zones/yr) and physical depressurization and composite-sleeve excavation crews ($B_{\rm dig} \le 5$ digs/yr across 500~km). When high-risk segments exceed $B_{\rm dig}$, operators must weigh temporary zone-wide pressure derating (incurring throughput revenue losses) against rupture risk.
   \item \textbf{Curse of dimensionality for multi-asset control:} Jointly optimizing pigging across $Z=10$ zones and excavations across $N=100$ segments spans a combinatorial action space of size $2^{10} \times 2^{100} \approx 10^{33}$ over a continuous $2N + N^2$ belief state---rendering exact multi-asset dynamic programming intractable and challenging model-free deep reinforcement learning (RL) \citep{andriotis2019managing,andriotis2021deep}.
 \end{enumerate}
 
@@ -119,7 +119,10 @@ Consider a 500-km high-pressure API~5L~X65 hydrogen corridor (wall thickness $w 
 
 Each segment harbors a latent fatigue crack depth $a_{i,t}$ initialized from a vintage flaw distribution $a_{i,0} \sim \mathrm{LogNormal}(\ln 1.35, 0.36^2)$ truncated to $[0.45, 4.3]\text{ mm}$, and a latent log-embrittlement susceptibility $\eta_i$ drawn from a zero-mean multivariate Gaussian prior $\boldsymbol{\eta} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\eta)$:
 \begin{equation}
-  [\boldsymbol{\Sigma}_\eta]_{ij} = \sigma_\eta^2 \Big( \rho_{\rm batch}\,\mathbb{I}[b(i)=b(j)] + (1-\rho_{\rm batch})\big[0.55\,k_{3/2}(|x_i-x_j|) + 0.45\,\delta_{ij}\big] \Big),
+  \begin{aligned}
+    [\boldsymbol{\Sigma}_\eta]_{ij} = \sigma_\eta^2 \Big( &\rho_{\rm batch}\,\mathbb{I}[b(i)=b(j)] \\
+    &+ (1-\rho_{\rm batch})\big[0.55\,k_{3/2}(|x_i-x_j|) + 0.45\,\delta_{ij}\big] \Big),
+  \end{aligned}
   \label{eq:cov}
 \end{equation}
 where $\sigma_\eta = 0.65$, baseline batch variance fraction $\rho_{\rm batch} = 0.65$, and $k_{3/2}(d) = (1 + \sqrt{3}\,d/L_c)\exp(-\sqrt{3}\,d/L_c)$ is the Mat\'ern-3/2 spatial kernel with correlation length $L_c = 35\text{ km}$ (collapsing identically to $\sigma_\eta^2\mathbf{I}$ in our $\rho_{\rm batch}=0$ zero-correlation sanity check).
@@ -136,7 +139,8 @@ where $r_0 = 0.060\text{ mm/yr}$, $\gamma_{\mathrm{H_2}}(t) = 0.45$ during pre-c
   \caption{500-km hydrogen transmission corridor physical, EMAT inspection, resource budget, and economic parameters (cost unit: €100k).}
   \label{tab:params}
   \scriptsize
-  \setlength{\tabcolsep}{3.8pt}
+  \setlength{\tabcolsep}{3.2pt}
+  \resizebox{\columnwidth}{!}{%
   \begin{tabular}{@{}lll@{}}
     \toprule
     Category & Parameter & Baseline Value \\
@@ -148,7 +152,7 @@ where $r_0 = 0.060\text{ mm/yr}$, $\gamma_{\mathrm{H_2}}(t) = 0.45$ during pre-c
     Costs (€100k) & $C_{\rm mob}$ / $C_{\rm seg}$ / $C_{\rm dig}$ / $C_{\rm der}$ / $C_{\rm fail}$ & 2.20 / 0.12 / 4.80 / 3.80 / 220.0 \\
     Budgets & Max pig zones $B_{\rm pig}$ / Max digs $B_{\rm dig}$ & 3 zones/yr / 5 digs/yr (3\% NPV) \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 \subsection{False-call-filtered Joseph-form EKF Schur-complement twin}
@@ -158,11 +162,11 @@ Pigging zone $z$ inspects all active segments $i \in \mathcal{S}_z$ at total cos
 Naive single-inspection or log-differenced frailty estimators suffer three biases: initial-depth $a_{i,0}$ confounding, $\log(\Delta y)$ truncation asymmetry when noisy increments approach zero, and post-repair false-call poisoning. Our \textbf{Joseph-Form Hierarchical Corridor Digital Twin} eliminates all three:
 \begin{enumerate}
   \item \textbf{Exact Bayes false-call gating and post-repair anchor reset:} Each call $y_{a,i}$ is weighted by its posterior real-defect probability $w_{\mathrm{real},i} = \mathcal{L}_{\rm real}/(\mathcal{L}_{\rm real} + \mathcal{L}_{\rm fc})$ comparing the Gaussian defect likelihood against the $\mathrm{Uniform}[1.5, 3.2]$ false-call density, and any excavation or replacement resets the verified growth reference anchor $(a_{\mathrm{ref},i}, t_{\mathrm{ref},i})$ to prevent differencing post-repair calls against pre-repair timestamps.
-  \item \textbf{Linear-space EKF multi-year growth innovation:} Whenever a previously anchored segment ($t - t_{\mathrm{ref},i} \ge 2\text{ yr}$, cumulative loading $S_{\mathrm{load},i} > 0.05$) yields a high-confidence detection ($w_{\mathrm{real},i} \ge 0.72$), its linear-space depth increment satisfies $y_{a,i} - a_{\mathrm{ref},i} \approx S_{\mathrm{load},i}\bar{g}_i \exp(\eta_i) + \varepsilon_i$, where $\bar{g}_i = (a_{\mathrm{mid},i}/2.0)^{1.35}$ is evaluated at the prior-predicted trajectory midpoint (decoupling $y_{a,i}$ noise from the Jacobian $H_i = S_{\mathrm{load},i}\bar{g}_i\exp(\mu_{\eta,i})$) with false-call-inflated variance $R_{\mathrm{eff},i} = (\sigma_{\rm size}^2 + \sigma_{\mathrm{ref},i}^2)/\max(w_{\mathrm{real},i}^2, 0.5)$.
+  \item \textbf{Linear-space EKF multi-year growth innovation:} Whenever a previously anchored segment ($t - t_{\mathrm{ref},i} \ge 2\text{ yr}$, cumulative loading $S_{\mathrm{load},i} > 0.05$) yields a high-confidence detection ($w_{\mathrm{real},i} \ge 0.72$), its linear-space depth increment satisfies $y_{a,i} - a_{\mathrm{ref},i} \approx S_{\mathrm{load},i}\bar{g}_i \exp(\eta_i) + \varepsilon_i$, where $\bar{g}_i = (a_{\mathrm{mid},i}/2.0)^{1.35}$ is evaluated at the prior-predicted trajectory midpoint (decoupling $y_{a,i}$ noise from the Jacobian $H_i = S_{\mathrm{load},i}\bar{g}_i\exp(\mu_{\eta,i})$) with false-call-inflated variance $R_{\mathrm{eff},i} = (\sigma_{\rm size}^2 + \sigma_{\mathrm{ref},i}^2) / \allowbreak \max(w_{\mathrm{real},i}^2, 0.5)$.
   \item \textbf{Joseph-stabilized Schur-complement update:} Collecting innovations $\boldsymbol{\nu} \in \mathbb{R}^m$, diagonal Jacobian $\mathbf{H}$, and noise $\mathbf{R}_{\rm eff}$ at observed indices $\mathcal{O} \subseteq \mathcal{S}_z$, the full $N$-segment frailty posterior updates in $<0.35\text{ ms}$ via the symmetric positive-definite Joseph form \citep{kapteyn2021probabilistic}:
   \begin{align}
-    \mathbf{K}_\eta &= \boldsymbol{\Sigma}_\eta[:, \mathcal{O}]\mathbf{H}^\top\big(\mathbf{H}\boldsymbol{\Sigma}_\eta[\mathcal{O}, \mathcal{O}]\mathbf{H}^\top + \mathbf{R}_{\rm eff}\big)^{-1}, \quad
-    \boldsymbol{\mu}_\eta \leftarrow \boldsymbol{\mu}_\eta + \mathbf{K}_\eta\boldsymbol{\nu}, \nonumber \\
+    \mathbf{K}_\eta &= \boldsymbol{\Sigma}_\eta[:, \mathcal{O}]\mathbf{H}^\top\big(\mathbf{H}\boldsymbol{\Sigma}_\eta[\mathcal{O}, \mathcal{O}]\mathbf{H}^\top + \mathbf{R}_{\rm eff}\big)^{-1}, \nonumber \\
+    \boldsymbol{\mu}_\eta &\leftarrow \boldsymbol{\mu}_\eta + \mathbf{K}_\eta\boldsymbol{\nu}, \nonumber \\
     \boldsymbol{\Sigma}_\eta &\leftarrow (\mathbf{I} - \mathbf{K}_\eta\tilde{\mathbf{H}})\boldsymbol{\Sigma}_\eta(\mathbf{I} - \mathbf{K}_\eta\tilde{\mathbf{H}})^\top + \mathbf{K}_\eta \mathbf{R}_{\rm eff} \mathbf{K}_\eta^\top,
     \label{eq:schur}
   \end{align}
@@ -182,14 +186,17 @@ We decompose the $10^{33}$-action constrained fleet POMDP into three coupled, cl
 \begin{enumerate}
   \item \textbf{Restless-bandit Whittle excavation index:} Using moment-matched log-normal $h$-year rupture probabilities $p_i^{(h)}$, the marginal benefit-to-cost Whittle priority index for allocating an excavation crew slot is \citep{whittle1988restless,weber1990index}:
   \begin{equation}
-    W_i^{\rm dig} = \frac{C_{\rm fail}\big[0.60\,p_i^{(1)} + 0.28\,(p_i^{(2)}-p_i^{(1)}) + 0.12\,(p_i^{(3)}-p_i^{(2)})\big]}{C_{\rm dig}}.
+    W_i^{\rm dig} = \frac{C_{\rm fail}}{C_{\rm dig}}\Big[0.60\,p_i^{(1)} + 0.28\,\Delta p_i^{(2)} + 0.12\,\Delta p_i^{(3)}\Big],
     \label{eq:whittle}
   \end{equation}
-  Segments exceeding $W_i^{\rm dig} \ge \tau_{\rm dig}$ are ranked descending and excavated up to the crew cap $B_{\rm dig}$.
+  where $\Delta p_i^{(h)} = p_i^{(h)} - p_i^{(h-1)}$. Segments exceeding $W_i^{\rm dig} \ge \tau_{\rm dig}$ are ranked descending and excavated up to the crew cap $B_{\rm dig}$.
   \item \textbf{Overflow emergency zone derating:} When critical overflow segments ($p_i^{(1)} \ge 0.06$) exceed $B_{\rm dig}$ during crew crunches, their host zone $z$ is temporarily derated whenever avoided 1-year rupture cost $0.58\,C_{\rm fail}\sum_{j \in \mathcal{O}_z} p_j^{(1)} > C_{\rm der}$.
   \item \textbf{Cross-zone Spatial Value-of-Information (Spatial-VoI) pigging index:} Each 50-km zone $z$ combines direct 3-year local risk/staleness value $V_z^{\rm loc}$ inside $\mathcal{S}_z$ with the exact Schur-complement frailty variance reduction delivered to \emph{all uninspected segments} $j \notin \mathcal{S}_z$:
   \begin{equation}
-    \mathrm{VoI}_z = \kappa_z \Bigg[ V_z^{\rm loc} + 1.25 \sum_{j \notin \mathcal{S}_z} C_{\rm fail}\big(0.05 + p_j^{(3)}\big) \sum_{i \in \mathcal{S}_z} \frac{\Sigma_{\eta,ji}^2}{\Sigma_{\eta,ii} + 0.30} \Bigg],
+    \begin{aligned}
+      \mathrm{VoI}_z = \kappa_z \Bigg[ &V_z^{\rm loc} + 1.25\,C_{\rm fail} \sum_{j \notin \mathcal{S}_z} \big(0.05 + p_j^{(3)}\big) \\
+      &\times \sum_{i \in \mathcal{S}_z} \frac{\Sigma_{\eta,ji}^2}{\Sigma_{\eta,ii} + 0.30} \Bigg],
+    \end{aligned}
     \label{eq:voi}
   \end{equation}
   where $\kappa_z = 0.25$ if zone $z$ was pigged within $1.5\text{ yr}$ (else $1.0$). Zones with $\mathrm{VoI}_z / (C_{\rm mob} + C_{\rm seg}|\mathcal{S}_z|) \ge \tau_{\rm pig}/\max(\min((T-t)/4,1),0.25)$ are pigged up to $B_{\rm pig}$.
@@ -225,7 +232,8 @@ Table~\ref{tab:main} and Fig.~\ref{fig:main} report the out-of-sample paired CRN
   \caption{Out-of-sample 30-year fleet performance across 200 unseen paired 500-km corridors ($600{,}000$ segment-years/policy; costs in €M with 95\% CI, 3\% NPV; initial prior frailty RMSE $= 0.641$).}
   \label{tab:main}
   \footnotesize
-  \setlength{\tabcolsep}{4.6pt}
+  \setlength{\tabcolsep}{3.6pt}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}lccccccccc@{}}
     \toprule
     Fleet Integrity Policy & 30-Yr NPV [€M] & vs.\ 5-Yr & Pig [€M] & Dig [€M] & Fail [€M] & Mean / $10^3$ & Peak 5-Yr & Pigs / Digs & Final $\eta$ RMSE \\
@@ -237,7 +245,7 @@ Table~\ref{tab:main} and Fig.~\ref{fig:main} report the out-of-sample paired CRN
     Primal-Dual PPO (PyTorch) & $120.5 \pm 7.0$ & $-22.1\%$ & 2.5 & 48.5 & 69.6 & 1.85 & 6.08 & 11.2 / 150.0 & 0.633 \\
     \textbf{Spatial-VoI Whittle (Proposed)} & \textbf{99.6 $\pm$ 9.9} & \textbf{$-$35.6\%} & \textbf{18.5} & \textbf{8.7} & \textbf{72.4} & \textbf{1.66} & \textbf{5.76} & \textbf{76.3 / 31.6} & \textbf{0.417} \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table*}
 
 Four rigorous findings stand out in Table~\ref{tab:main} and Fig.~\ref{fig:main}:
@@ -250,12 +258,12 @@ Four rigorous findings stand out in Table~\ref{tab:main} and Fig.~\ref{fig:main}
 
 \subsection{Single-corridor spatio-temporal learning and intervention trace}
 
-Figure~\ref{fig:trace} visualizes the Joseph-Form Hierarchical Digital Twin across a representative 500-km corridor over 30 years. Panel~(a) shows posterior frailty $\hat{\eta}(x)$ capturing embrittled steel-batch spikes across distant zones by Year~8 and tightening by Year~30; panel~(b) shows targeted excavations intercepting rapid-growth batches well below $a_{\rm crit} = 8.2\text{ mm}$; and panel~(c) confirms the 200-corridor cumulative rupture trajectory tracking strictly below all five competing strategies.
+Figure~\ref{fig:trace} visualizes the Joseph-Form Hierarchical Digital Twin across a representative 500-km corridor over 30 years. Panel~(a) shows posterior frailty $\hat{\eta}(x)$ capturing embrittled steel-batch spikes across distant zones by Year~10 and tightening closely around ground truth by Year~30; panel~(b) shows targeted excavations intercepting rapid-growth batches well below $a_{\rm crit} = 8.2\text{ mm}$; and panel~(c) confirms monotonic 200-corridor posterior frailty RMSE contraction below the $\sigma_\eta = 0.65$ prior ($0.641 \to 0.417$, decisively outpacing diagonal filtering at $0.554$ and sensor-light PPO at $0.633$).
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{fig3_corridor_spatial_trace.pdf}
-  \caption{Spatio-temporal corridor digital twin dynamics. (a)~True vs.\ inferred 500-km steel-batch embrittlement susceptibility $\eta(x)$ at Years~8 and 30 with 95\% posterior credible band. (b)~30-year crack-depth evolution $a(x,t)$ across all 100 segments with targeted excavations overlaid as triangles. (c)~200-corridor mean cumulative rupture trajectories across all six fleet policies.}
+  \caption{Spatio-temporal corridor digital twin dynamics. (a)~True vs.\ inferred 500-km steel-batch embrittlement susceptibility $\eta(x)$ at Years~10 and 30 with 95\% posterior credible band. (b)~30-year crack-depth evolution $a(x,t)$ across all 100 segments with targeted excavations overlaid as triangles. (c)~200-corridor posterior frailty RMSE convergence demonstrating monotonic downward contraction under cross-zone Joseph-form Schur updating.}
   \label{fig:trace}
 \end{figure*}
 
