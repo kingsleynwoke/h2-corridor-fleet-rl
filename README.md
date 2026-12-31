@@ -1,3 +1,5 @@
+> **Archived version.** Kept as a record of the earlier paper. The earlier paper is being replaced by a new study, which is in preparation. See the [main branch](https://github.com/kingsleynwoke/h2-corridor-fleet-rl).
+
 # Spatially Correlated Hierarchical Bayesian Digital Twin & Fleet Optimization for National Hydrogen Transmission Corridors
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kingsleynwoke/h2-corridor-fleet-rl/blob/main/notebooks/colab_runner.ipynb)
